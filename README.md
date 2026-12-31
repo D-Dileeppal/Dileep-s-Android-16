@@ -15,6 +15,15 @@ Run the build on a supported 64-bit Linux Android build host with enough RAM, di
 ./build-rom.sh
 ```
 
+The script uses the checked-in `manifests/rhodei.xml`; it does not need a separate `rhodei-rom-manifests` repository.
+
+For manual manifest download, use this existing file and URL:
+
+```bash
+mkdir -p manifests
+curl -fsSL https://raw.githubusercontent.com/D-Dileeppal/Dileep-s-Android-16/lunaris-rhodei-gms/manifests/rhodei.xml -o manifests/rhodei.xml
+```
+
 To choose another source directory or sync parallelism:
 
 ```bash
