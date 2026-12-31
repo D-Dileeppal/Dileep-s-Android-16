@@ -19,7 +19,7 @@ command -v git >/dev/null 2>&1 || die "git is required."
 command -v python3 >/dev/null 2>&1 || die "python3 is required."
 [[ "$SYNC_JOBS" =~ ^[1-9][0-9]*$ ]] || die "SYNC_JOBS must be a positive integer."
 [[ -f "$PROJECT_MANIFEST" ]] || die "Checked-in Rhodei manifest is missing: $PROJECT_MANIFEST"
-grep -Fq 'name="Ghosuto/hardware_dolby"' "$PROJECT_MANIFEST" || die "Ghosuto hardware_dolby is not selected in the local manifest."
+grep -Fq 'name="D-Dileeppal/hardware_dolby"' "$PROJECT_MANIFEST" || die "Dileep hardware_dolby is not selected in the local manifest."
 grep -Fq 'revision="16"' "$PROJECT_MANIFEST" || die "Ghosuto hardware_dolby branch 16 is not selected in the local manifest."
 
 mkdir -p "$ROOT_DIR"
