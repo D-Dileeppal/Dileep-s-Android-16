@@ -26,7 +26,7 @@ mkdir -p "$ROOT_DIR"
 cd "$ROOT_DIR"
 
 log "Initializing Lunaris AOSP branch $MANIFEST_BRANCH"
-repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --git-lfs --no-clone-bundle
+repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --groups=default,linux --git-lfs --no-clone-bundle
 
 mkdir -p .repo/local_manifests
 cp "$PROJECT_MANIFEST" .repo/local_manifests/rhodei.xml
@@ -37,6 +37,7 @@ repo sync -c --no-clone-bundle --no-tags -j"$SYNC_JOBS"
 log "Checking the Rhodei product, Dolby, GMS, kernel, and vendor files."
 required_paths=(
     build/envsetup.sh
+    prebuilts/go/linux-x86/bin/go
     device/motorola/rhodei/AndroidProducts.mk
     device/motorola/rhodei/lineage_rhodei.mk
     device/motorola/rhodei/device.mk
