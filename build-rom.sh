@@ -19,6 +19,8 @@ command -v git >/dev/null 2>&1 || die "git is required."
 command -v python3 >/dev/null 2>&1 || die "python3 is required."
 [[ "$SYNC_JOBS" =~ ^[1-9][0-9]*$ ]] || die "SYNC_JOBS must be a positive integer."
 [[ -f "$PROJECT_MANIFEST" ]] || die "Checked-in Rhodei manifest is missing: $PROJECT_MANIFEST"
+grep -Fq 'name="Ghosuto/hardware_dolby"' "$PROJECT_MANIFEST" || die "Ghosuto hardware_dolby is not selected in the local manifest."
+grep -Fq 'revision="16"' "$PROJECT_MANIFEST" || die "Ghosuto hardware_dolby branch 16 is not selected in the local manifest."
 
 mkdir -p "$ROOT_DIR"
 cd "$ROOT_DIR"
@@ -41,11 +43,14 @@ required_paths=(
     device/motorola/rhodei/product.prop
     device/motorola/rhodei/audio/audio_effects.xml
     device/motorola/rhodei/media/media_codecs_c2.xml
+    device/motorola/rhodei/overlay/packages/apps/Settings/res/values/rhodei_lunaris_strings.xml
+    device/motorola/rhodei/overlay/packages/apps/Settings/res/values/rhodei_maintainer_strings.xml
     device/motorola/sm6375-common/BoardConfigCommon.mk
     kernel/motorola/sm6375/arch/arm64/configs/vendor/ext_config/moto-holi-rhodei.config
     hardware/motorola/sepolicy/qti/SEPolicy.mk
     hardware/samsung_slsi/nfc
     hardware/dolby/dolby.mk
+    hardware/dolby/proprietary/vendor/lib64/soundfx/libswdap.so
     vendor/motorola/rhodei/rhodei-vendor.mk
     vendor/motorola/sm6375-common/sm6375-common-vendor.mk
     vendor/pixel/gms/products/gms.mk
@@ -58,6 +63,9 @@ PRODUCTS_MK="device/motorola/rhodei/AndroidProducts.mk"
 PRODUCT_MK="device/motorola/rhodei/lineage_rhodei.mk"
 AUDIO_EFFECTS="device/motorola/rhodei/audio/audio_effects.xml"
 MEDIA_CODECS="device/motorola/rhodei/media/media_codecs_c2.xml"
+DEVICE_MK="device/motorola/rhodei/device.mk"
+DEVICE_INFO="device/motorola/rhodei/overlay/packages/apps/Settings/res/values/rhodei_lunaris_strings.xml"
+MAINTAINER_INFO="device/motorola/rhodei/overlay/packages/apps/Settings/res/values/rhodei_maintainer_strings.xml"
 PRODUCT_PROP="device/motorola/rhodei/product.prop"
 
 grep -Fq 'lineage_rhodei-bp4a-userdebug' "$PRODUCTS_MK" || die "Unofficial Lunaris Android 16 lunch target is missing from $PRODUCTS_MK."
@@ -65,6 +73,14 @@ grep -Fq 'WITH_GMS := true' "$PRODUCT_MK" || die "GMS is not enabled in $PRODUCT
 grep -Fq 'vendor/pixel/gms/products/gms.mk' "$PRODUCT_MK" || die "The GMS product makefile is not inherited by $PRODUCT_MK."
 grep -Fq 'hardware/dolby/dolby.mk' "$PRODUCT_MK" || die "Dolby product integration is missing from $PRODUCT_MK."
 grep -Fq 'USE_HWDAP := false' "$PRODUCT_MK" || die "Software DAP must be selected until the stock audio config confirms hardware DAP."
+grep -Fq 'LunarisDolby' hardware/dolby/dolby.mk || die "The LunarisDolby app is missing from the Dolby product config."
+grep -Fq 'libswdap' hardware/dolby/dolby.mk || die "Software DAP is missing from the Dolby product config."
+grep -Fq 'DEVICE_PACKAGE_OVERLAYS += $(DEVICE_PATH)/overlay' "$DEVICE_MK" || die "The Rhodei Settings overlay is not enabled in $DEVICE_MK."
+grep -Fq 'Motorola Moto G62 5G (rhodei)' "$DEVICE_INFO" || die "The Rhodei Settings device name is missing."
+grep -Fq 'Qualcomm Snapdragon 695 5G' "$DEVICE_INFO" || die "The Rhodei processor information is missing."
+grep -Fq '5000 mAh' "$DEVICE_INFO" || die "The Rhodei battery information is missing."
+grep -Fq '6.5-inch FHD+ IPS LCD, 120 Hz' "$DEVICE_INFO" || die "The Rhodei display information is missing."
+grep -Fq 'Maintainer' "$MAINTAINER_INFO" || die "The Rhodei Settings maintainer label is missing."
 grep -Fq 'ro.lunaris.maintainer=Dileep Pal' "$PRODUCT_PROP" || die "The Lunaris maintainer property is missing from $PRODUCT_PROP."
 grep -Fq '9d4921da-8225-4f29-aefa-39537a04bcaa' "$AUDIO_EFFECTS" || die "The Dolby DAP effect is not registered in $AUDIO_EFFECTS."
 grep -Fq 'media_codecs_dolby_audio.xml' "$MEDIA_CODECS" || die "The Dolby Codec2 include is missing from $MEDIA_CODECS."
