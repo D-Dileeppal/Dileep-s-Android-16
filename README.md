@@ -7,7 +7,9 @@
 
 ## Build setup
 
-Use the `lunaris-rhodei-gms` branch of this repository. Its local manifest selects the Rhodei device tree, common tree, kernel, vendor files, and hardware dependencies from Android 16 / Lineage 23.2 branches. The Rhodei product exposes the Lunaris `bp4a` userdebug target and enables GMS.
+Use the `lunaris-rhodei-gms` branch of this repository. Its local manifest selects the Rhodei device tree, common tree, kernel, vendor files, hardware dependencies, and Ghosuto Dolby source for Android 16 / Lineage 23.2.
+
+The device product includes Google Mobile Services by default and enables the Ghosuto Dolby Atmos integration with software DAP. Software DAP is selected because the Dolby project documents it as the default; switch to hardware DAP only after checking the stock device audio effects configuration.
 
 Run the build on a supported 64-bit Linux Android build host with enough RAM, disk, and the Android build dependencies:
 
@@ -44,4 +46,4 @@ The last compilation command is `m bacon`.
 
 ## Build status
 
-The branch and product configuration are aligned for Lunaris Android 16. A complete ROM build has not been run in this workspace, so the first full compile is still needed to confirm source compatibility and produce a ZIP. Dolby is not enabled by this setup; see [docs/DOLBY.md](docs/DOLBY.md).
+The branch has the device, GMS, and Dolby product configuration wired. A full Android build and on-device audio validation have not been run in this workspace. Rhodei vendor blobs from matching stock firmware are still required; follow the device tree's extraction instructions before building. Dolby audio should be tested on the phone after flashing.
