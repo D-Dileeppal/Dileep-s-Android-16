@@ -7,9 +7,9 @@
 
 ## Build setup
 
-Use the `lunaris-rhodei-gms` branch of this repository. Its local manifest selects the Rhodei device tree, common tree, kernel, vendor files, hardware dependencies, and Ghosuto Dolby source for Android 16 / Lineage 23.2.
+Use the `lunaris-rhodei-gms` branch of this repository. Its local manifest selects the Rhodei device tree, common tree, kernel, vendor files, hardware dependencies, and `shipukacapri/hardware_dolby` branch `bka`.
 
-The device product includes Google Mobile Services by default and enables the Ghosuto Dolby Atmos integration with software DAP. Software DAP is selected because the Dolby project documents it as the default; switch to hardware DAP only after checking the stock device audio effects configuration.
+The device product includes Google Mobile Services by default. Dolby is built from the `bka` fork with its DolbyManager app and software DAP libraries. Rhodei's audio effects configuration registers `libswdap.so` using the same UUID as the app.
 
 Run the build on a supported 64-bit Linux Android build host with enough RAM, disk, and the Android build dependencies:
 
@@ -46,4 +46,4 @@ The last compilation command is `m bacon`.
 
 ## Build status
 
-The branch has the device, GMS, and Dolby product configuration wired. A full Android build and on-device audio validation have not been run in this workspace. Rhodei vendor blobs from matching stock firmware are still required; follow the device tree's extraction instructions before building. Dolby audio should be tested on the phone after flashing.
+The branch has the device, GMS, and selected Dolby source configured. A full Android build and on-device audio validation have not been run in this workspace. Rhodei vendor blobs from matching stock firmware are still required; follow the device tree's extraction instructions before building. Dolby audio should be tested on the phone after flashing.
