@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build an unofficial Lunaris AOSP Android 16 GMS ROM for rhodei.
+# Build an unofficial Lunaris AOSP Android 16 GMS + Dolby ROM for rhodei.
 
 set -Eeuo pipefail
 export GIT_TERMINAL_PROMPT=0
@@ -29,19 +29,23 @@ repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --git-lfs --no-clone-bundle
 mkdir -p .repo/local_manifests
 cp "$PROJECT_MANIFEST" .repo/local_manifests/rhodei.xml
 
-log "Syncing the Android 16 source and Rhodei dependencies with $SYNC_JOBS jobs."
+log "Syncing the Android 16 source, Rhodei dependencies, and Dolby with $SYNC_JOBS jobs."
 repo sync -c --no-clone-bundle --no-tags -j"$SYNC_JOBS"
 
-log "Checking the Rhodei product, kernel, vendor, and GMS files."
+log "Checking the Rhodei product, Dolby, GMS, kernel, and vendor files."
 required_paths=(
     build/envsetup.sh
     device/motorola/rhodei/AndroidProducts.mk
     device/motorola/rhodei/lineage_rhodei.mk
     device/motorola/rhodei/device.mk
+    device/motorola/rhodei/product.prop
+    device/motorola/rhodei/audio/audio_effects.xml
+    device/motorola/rhodei/media/media_codecs_c2.xml
     device/motorola/sm6375-common/BoardConfigCommon.mk
     kernel/motorola/sm6375/arch/arm64/configs/vendor/ext_config/moto-holi-rhodei.config
     hardware/motorola/sepolicy/qti/SEPolicy.mk
     hardware/samsung_slsi/nfc
+    hardware/dolby/dolby.mk
     vendor/motorola/rhodei/rhodei-vendor.mk
     vendor/motorola/sm6375-common/sm6375-common-vendor.mk
     vendor/pixel/gms/products/gms.mk
@@ -52,13 +56,23 @@ done
 
 PRODUCTS_MK="device/motorola/rhodei/AndroidProducts.mk"
 PRODUCT_MK="device/motorola/rhodei/lineage_rhodei.mk"
+AUDIO_EFFECTS="device/motorola/rhodei/audio/audio_effects.xml"
+MEDIA_CODECS="device/motorola/rhodei/media/media_codecs_c2.xml"
+PRODUCT_PROP="device/motorola/rhodei/product.prop"
+
 grep -Fq 'lineage_rhodei-bp4a-userdebug' "$PRODUCTS_MK" || die "Unofficial Lunaris Android 16 lunch target is missing from $PRODUCTS_MK."
 grep -Fq 'WITH_GMS := true' "$PRODUCT_MK" || die "GMS is not enabled in $PRODUCT_MK."
+grep -Fq 'vendor/pixel/gms/products/gms.mk' "$PRODUCT_MK" || die "The GMS product makefile is not inherited by $PRODUCT_MK."
+grep -Fq 'hardware/dolby/dolby.mk' "$PRODUCT_MK" || die "Dolby product integration is missing from $PRODUCT_MK."
+grep -Fq 'USE_HWDAP := false' "$PRODUCT_MK" || die "Software DAP must be selected until the stock audio config confirms hardware DAP."
+grep -Fq 'ro.lunaris.maintainer=Dileep Pal' "$PRODUCT_PROP" || die "The Lunaris maintainer property is missing from $PRODUCT_PROP."
+grep -Fq '9d4921da-8225-4f29-aefa-39537a04bcaa' "$AUDIO_EFFECTS" || die "The Dolby DAP effect is not registered in $AUDIO_EFFECTS."
+grep -Fq 'media_codecs_dolby_audio.xml' "$MEDIA_CODECS" || die "The Dolby Codec2 include is missing from $MEDIA_CODECS."
 if grep -Rqs 'vendor/infinity/config/common_full_phone.mk' device/motorola/rhodei; then
     die "An InfinityX-only product config remains in the Rhodei device tree."
 fi
 
-log "Starting the unofficial Lunaris Android 16 GMS userdebug build."
+log "Starting the unofficial Lunaris Android 16 GMS + Dolby userdebug build."
 source build/envsetup.sh
 lunch lineage_rhodei-bp4a-userdebug
 m bacon
