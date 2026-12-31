@@ -1,4 +1,4 @@
-# Build workflow
+# Unofficial build workflow
 
 ## Target
 
@@ -6,7 +6,7 @@
 - Platform: Qualcomm SM6375 / Snapdragon 695
 - ROM: Lunaris AOSP Android 16, source branch `16.2`
 - Product: `lineage_rhodei`
-- Variant: GMS user build
+- Variant: unofficial GMS userdebug
 
 ## Setup
 
@@ -28,7 +28,7 @@ From the Android source root:
 
 ```bash
 source build/envsetup.sh
-lunch lineage_rhodei-bp4a-user
+lunch lineage_rhodei-bp4a-userdebug
 m bacon
 ```
 

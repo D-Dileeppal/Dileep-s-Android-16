@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Lunaris AOSP Android 16 for the Motorola Moto G62 5G (rhodei).
+# Build an unofficial Lunaris AOSP Android 16 GMS ROM for rhodei.
 
 set -Eeuo pipefail
 export GIT_TERMINAL_PROMPT=0
@@ -51,13 +51,13 @@ done
 
 PRODUCTS_MK="device/motorola/rhodei/AndroidProducts.mk"
 PRODUCT_MK="device/motorola/rhodei/lineage_rhodei.mk"
-grep -Fq 'lineage_rhodei-bp4a-user' "$PRODUCTS_MK" || die "Lunaris Android 16 lunch target is missing from $PRODUCTS_MK."
+grep -Fq 'lineage_rhodei-bp4a-userdebug' "$PRODUCTS_MK" || die "Unofficial Lunaris Android 16 lunch target is missing from $PRODUCTS_MK."
 grep -Fq 'WITH_GMS := true' "$PRODUCT_MK" || die "GMS is not enabled in $PRODUCT_MK."
 if grep -Rqs 'vendor/infinity/config/common_full_phone.mk' device/motorola/rhodei; then
     die "An InfinityX-only product config remains in the Rhodei device tree."
 fi
 
-log "Starting the Lunaris Android 16 GMS build."
+log "Starting the unofficial Lunaris Android 16 GMS userdebug build."
 source build/envsetup.sh
-lunch lineage_rhodei-bp4a-user
+lunch lineage_rhodei-bp4a-userdebug
 m bacon

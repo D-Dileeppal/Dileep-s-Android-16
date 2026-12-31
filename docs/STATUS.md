@@ -15,7 +15,7 @@ Last source check: 2026-12-31.
 | Motorola hardware support | https://github.com/LineageOS/android_hardware_motorola | `lineage-23.2` |
 | Samsung SLSI NFC | https://github.com/LineageOS/android_hardware_samsung_slsi_nfc | `lineage-23.2` |
 
-The Rhodei product tree exposes `lineage_rhodei-bp4a-user` and sets `WITH_GMS := true`. The kernel config referenced by the device tree is present in the selected kernel branch.
+The Rhodei product tree exposes `lineage_rhodei-bp4a-userdebug` and sets `WITH_GMS := true`. The kernel config referenced by the device tree is present in the selected kernel branch.
 
 ## Build status
 
