@@ -7,9 +7,9 @@
 
 ## Build setup
 
-Use the `lunaris-rhodei-gms` branch of this repository. Its local manifest selects the Rhodei device tree, common tree, kernel, vendor files, hardware dependencies, and `Ghosuto/hardware_dolby` branch `16`.
+Use the `lunaris-rhodei-gms` branch of this repository. Its local manifest selects the Rhodei device tree, common tree, kernel, vendor files, hardware dependencies, and `D-Dileeppal/hardware_dolby` branch `16`.
 
-The device product includes Google Mobile Services by default. Dolby uses the Ghosuto branch's `LunarisDolby` app and software DAP (`libswdap.so`). Rhodei's audio effects configuration registers that library with the DAP UUID used by the app.
+The device product includes Google Mobile Services by default. Dolby uses the Dileep fork's `LunarisDolby` app and software DAP (`libswdap.so`). The fork now defaults to software DAP unless a device explicitly selects hardware DAP. Rhodei's audio effects configuration registers `libswdap.so` with the UUID used by the app.
 
 Run the build on a supported 64-bit Linux Android build host with enough RAM, disk, and the Android build dependencies:
 
@@ -17,7 +17,7 @@ Run the build on a supported 64-bit Linux Android build host with enough RAM, di
 ./build-rom.sh
 ```
 
-The script uses the checked-in `manifests/rhodei.xml`; it does not need a separate `rhodei-rom-manifests` repository.
+The script uses the checked-in `manifests/rhodei.xml`; it does not need a separate `rhodei-rom-manifests` repository. It syncs the Linux Go prebuilt and checks the Rhodei Settings overlay and Dolby source before building.
 
 For manual manifest download, use this existing file and URL:
 
@@ -46,4 +46,4 @@ The last compilation command is `m bacon`.
 
 ## Build status
 
-The branch has the device, GMS, Ghosuto Dolby branch 16, and Rhodei Settings overlay configured. A full Android build and on-device Dolby validation have not been run in this workspace. Rhodei vendor blobs from matching stock firmware are still required; follow the device tree's extraction instructions before building.
+The branch has the device, GMS, Dileep Dolby fork branch 16, and Rhodei Settings overlay configured. A full Android build and on-device Dolby validation have not been run in this workspace. Rhodei vendor blobs from matching stock firmware are still required; follow the device tree's extraction instructions before building.
