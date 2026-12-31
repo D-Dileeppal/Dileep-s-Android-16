@@ -1,23 +1,7 @@
-# Dolby integration notes
+# Dolby status
 
-Preferred source selected from the user's Rhodei Dolby reference:
+Dolby is not included in the Lunaris Android 16 build manifest or enabled by the current product configuration. The selected SM6375 common device configuration sets `AUDIO_FEATURE_ENABLED_DS2_DOLBY_DAP := false`, and the Rhodei product does not inherit a Dolby product makefile.
 
-- Repository: https://github.com/shipukacapri/hardware_dolby
-- Branch: `bka`
-- Synced path: `hardware/dolby`
+This keeps the current GMS build independent of an unintegrated Dolby source checkout. Do not describe Dolby as included or working in this build.
 
-The Rhodei local manifest branch `infinity-dileep` references the same Dolby repository and branch. The common device tree uses the `dolby` branch.
-
-## Important validation
-
-A successful repo sync only proves that source files were downloaded. It does not prove that Dolby is functional on this ROM/device.
-
-Before calling the integration complete, verify:
-- the device product includes the required Dolby packages and permissions;
-- required vendor audio libraries and service dependencies are present and compatible;
-- audio effects configuration loads without conflicts;
-- the Dolby service starts correctly;
-- speaker and headphone routes behave correctly;
-- no bootloop, audio crash, or SELinux denial occurs.
-
-Do not copy proprietary blobs from unrelated devices or claim functionality based only on a successful compile.
+A separate Dolby port requires a compatible Android 16 source, device product/package integration, matching audio libraries and service dependencies, and device testing of effect loading and audio routes. Only add that port after those pieces are verified.

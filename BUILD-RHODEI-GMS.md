@@ -1,88 +1,51 @@
 # ServerHive build instructions — Lunaris AOSP / Moto G62 5G (rhodei)
 
-**Target:** Android 16.2, GMS build  
-**Build machine:** ServerHive (run these commands in its SSH terminal, not on your phone)
+**Target:** Lunaris AOSP Android 16, source branch `16.2`  
+**Variant:** GMS user build  
+**Device:** Motorola Moto G62 5G, codename `rhodei`
 
-> Important: the current Rhodei device-tree reference in this repository is based on InfinityX. It has not yet been verified/ported for Lunaris. Do not start a long compilation until a valid Lunaris-compatible Rhodei lunch target and matching vendor files are present. A successful source sync does not mean the ROM is build-ready.
+Run these commands in the ServerHive Linux build host terminal. The build needs substantial disk space, RAM, and the Android build dependencies.
 
-## 1. Prepare the ServerHive workspace
+## Automated setup and build
 
-```bash
-mkdir -p "$HOME/lunaris-rhodei"
-cd "$HOME/lunaris-rhodei"
-```
-
-If this folder already contains an incomplete or different Android checkout, inspect it first instead of deleting it:
+From a clean source directory, run:
 
 ```bash
-pwd
-ls -la
+./build-rom.sh
 ```
 
-## 2. Install/check the repo launcher
+The script initializes Lunaris AOSP `16.2`, fetches this branch's Rhodei local manifest, syncs the matching Android 16 device/common/kernel/vendor dependencies, checks the product files, then runs the compile.
 
-If `repo` is already installed, skip the download:
+To select the source directory and sync job count:
 
 ```bash
-command -v repo || {
-  mkdir -p "$HOME/bin"
-  curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
-  chmod a+x "$HOME/bin/repo"
-  export PATH="$HOME/bin:$PATH"
-}
-repo --version
+ROOT_DIR="$HOME/lunaris-rhodei-16.2" SYNC_JOBS=4 ./build-rom.sh
 ```
 
-## 3. Initialize the correct Lunaris manifest and sync
+## Manual build command
 
-Run from `$HOME/lunaris-rhodei`:
-
-```bash
-repo init -u https://github.com/Lunaris-AOSP/android.git -b 16.2 --git-lfs
-repo sync -c --no-clone-bundle --no-tags -j4
-```
-
-If the server has limited RAM/network capacity, keep sync parallelism modest. If sync stops with HTTP 429, wait before retrying; do not repeatedly hammer the remote.
-
-## 4. Check Rhodei device-tree readiness before building
-
-```bash
-test -f build/envsetup.sh || { echo "Android source checkout is incomplete"; exit 1; }
-ls device/motorola/rhodei
-grep -R -nE 'PRODUCT_MAKEFILES|COMMON_LUNCH_CHOICES' device/motorola/rhodei/AndroidProducts.mk
-find vendor/motorola -maxdepth 2 -name '*vendor*.mk' -o -name 'Android.mk' 2>/dev/null | head -50
-```
-
-The product makefile must inherit Lunaris/Lineage-compatible configuration (not `vendor/infinity/config/common_full_phone.mk`) and the matching Rhodei vendor makefile must exist. If either is missing, stop and fix the device tree/vendor setup first.
-
-## 5. Select the lunch target and compile
-
-Only after the readiness checks above pass:
+After source sync, from the Android source root:
 
 ```bash
 source build/envsetup.sh
-lunch
+lunch lineage_rhodei-bp4a-user
+m bacon
 ```
 
-Choose the exact Rhodei `userdebug` product shown by the lunch menu. Do **not** guess a target name such as `lineage_rhodei` unless it is actually listed.
-
-Then build:
+The final compilation command is:
 
 ```bash
 m bacon
 ```
 
-## 6. Locate the ROM ZIP
+## ROM output
+
+After a successful build, the ZIP is under `out/target/product/rhodei/`:
 
 ```bash
-find out/target/product -type f -name '*.zip' -printf '%TY-%Tm-%Td %TH:%TM %p\n' | sort -r | head -20
+find out/target/product/rhodei -type f -name '*.zip' -printf '%TY-%Tm-%Td %TH:%TM %p\n' | sort -r
 ```
 
-The ROM ZIP should be under `out/target/product/<actual-product-name>/`.
+The product target and source branches are aligned, but this workspace has not completed a full ROM build yet. Compilation is the remaining check.
 
-## Notes
-
-- Keep at least 250–300 GB of free storage if possible; Android source plus output can require substantial space.
-- Do not paste SSH passwords or private keys into chat.
-- Dolby Atmos is a separate integration/validation step. This build guide does not claim that Dolby is already working.
-- The first build should only be attempted after the Lunaris-compatible device tree, kernel, vendor blobs, and lunch target have been verified.
+Dolby is not enabled in this build configuration. See [docs/DOLBY.md](docs/DOLBY.md) before attempting a separate Dolby port.

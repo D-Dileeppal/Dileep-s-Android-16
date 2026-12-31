@@ -1,25 +1,39 @@
-# Build host and workflow
+# Build workflow
 
 ## Target
 
 - Device: Motorola Moto G62 5G (`rhodei`)
 - Platform: Qualcomm SM6375 / Snapdragon 695
 - ROM: Lunaris AOSP Android 16, source branch `16.2`
-- Intended variant: GMS
-- Maintainer label: Dileep Pal
-
-## Host preparation
-
-Use a supported 64-bit Linux build host with the current Android build dependencies, a recent Git, Python 3, Google's `repo` launcher, sufficient RAM, and ample free disk space. Follow the exact host requirements documented by the Lunaris source.
+- Product: `lineage_rhodei`
+- Variant: GMS user build
 
 ## Setup
 
-The root-level `build-rom.sh` initializes and syncs the source and local device manifest. It intentionally stops before compilation while the imported device tree still depends on InfinityX-specific product configuration.
+On a supported 64-bit Linux Android build host, install the required Android build dependencies, Git, curl, Python 3, and Google's `repo` launcher. Keep the Android source and output on a filesystem with ample free space.
 
-## GMS
+Run:
 
-The GMS flag must be set in the final Lunaris-compatible product configuration using the flag supported by the selected Lunaris source revision. Do not add GMS flags to a makefile that is not inherited by the actual product. The source's build documentation should be treated as authoritative.
+```bash
+./build-rom.sh
+```
 
-## Current limitation
+The script initializes Lunaris `16.2`, syncs the Rhodei device tree plus its common tree, hardware, kernel, and vendor dependencies, and checks that required product files are present before compiling.
 
-There is no verified Lunaris-compatible Rhodei lunch target yet. Do not run a guessed lunch target or assume that `lineage_rhodei-bp4a-userdebug` exists. Complete the product port and inspect `AndroidProducts.mk` first.
+Use `ROOT_DIR` to choose a clean Android source directory and `SYNC_JOBS` to adjust sync parallelism. If an old checkout contains a different manifest or device project, use a new directory rather than reusing it.
+
+## Manual final build commands
+
+From the Android source root:
+
+```bash
+source build/envsetup.sh
+lunch lineage_rhodei-bp4a-user
+m bacon
+```
+
+The last compilation command is `m bacon`.
+
+## Output
+
+A successful build should place the ROM ZIP under `out/target/product/rhodei/`. This repository has not yet completed a full compile, so confirm that the ZIP exists before calling the build successful.
