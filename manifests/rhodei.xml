@@ -24,9 +24,9 @@
              revision="lineage-23.2" />
 
     <project path="hardware/dolby"
-             name="shipukacapri/hardware_dolby"
+             name="Ghosuto/hardware_dolby"
              remote="rhodei-github"
-             revision="bka" />
+             revision="16" />
 
     <project path="kernel/motorola/sm6375"
              name="D-Dileeppal/Common_kernel_sm6375"
